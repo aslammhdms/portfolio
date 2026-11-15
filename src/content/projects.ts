@@ -146,7 +146,7 @@ export const featuredProjects: FeaturedProject[] = [
       problem:
         'IT support, asset tracking, procurement and inventory across 19 branches ran on scattered tools, spreadsheets and manual processes, with no single auditable system or real-time visibility.',
       approach:
-        'I started with the service desk, then grew the platform module by module (assets, procurement, inventory checks, fleet, HR incidents) on one permission model with branch-level data access and a full audit trail. I also added AI-assisted theft detection from CCTV (YOLOv8).',
+        'I started with the service desk, then grew the platform module by module (assets, procurement, inventory checks, fleet, HR incidents) on one permission model with branch-level data access and a full audit trail.',
       outcome: 'A production platform of ~90 data entities, used by 100+ staff across 19 branches, on Windows Server.',
     },
     visual: helpdeskMap,
