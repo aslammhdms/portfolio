@@ -7,8 +7,8 @@ import { profile } from './profile';
 import { CORE_MIN_PROJECTS } from './skills';
 
 /** The live site's address, as printed in the CV footer and the copied profile. */
-export const SITE_URL = 'https://portfolio.aslammhdms.workers.dev/';
-export const SITE_HOST = 'portfolio.aslammhdms.workers.dev';
+export const SITE_URL = 'https://aslammhd.dev/';
+export const SITE_HOST = 'aslammhd.dev';
 
 export const stackSection = {
   title: 'Stack',

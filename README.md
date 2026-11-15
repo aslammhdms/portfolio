@@ -1,7 +1,7 @@
 # Aslam Muhammed — Portfolio
 
 > Portfolio of Aslam Muhammed — Software Engineer · .NET & IT Systems, Abu Dhabi.
-> Live at https://portfolio.aslammhdms.workers.dev/
+> Live at https://aslammhd.dev/
 
 A fast, accessible single-page portfolio built with React 18, TypeScript, Vite 5 and Tailwind CSS 3,
 prerendered at build time and hydrated on load.
@@ -104,7 +104,7 @@ Run by hand (outputs are committed; the site build needs neither Python nor a br
 **Cloudflare Workers (primary).** Cloudflare runs `npm run build`, then `npx wrangler deploy` serves
 `./dist` as static assets (see `wrangler.toml`; unknown paths get `404.html` with a 404 status). The site
 is built for the domain root. The canonical URL, `og:url`, `sitemap.xml` and `robots.txt` all name
-`https://portfolio.aslammhdms.workers.dev/`; change them (and `SITE_URL` in `src/content/site.ts`) if the
+`https://aslammhd.dev/`; change them (and `SITE_URL` in `src/content/site.ts`) if the
 address ever changes.
 
 **GitHub Pages (legacy).** `npm run deploy` runs `predeploy` → `npm run build:pages`, which builds with
