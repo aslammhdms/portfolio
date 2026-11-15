@@ -25,7 +25,7 @@ export function ProjectMeta({ project, showRole = true }: { project: Project; sh
       <div>
         <dt className="sr-only">Period</dt>
         <dd className="whitespace-nowrap">
-          {period.start} – {period.current ? <span className="now">{period.end}</span> : period.end}
+          {period.start === period.end ? period.start : <>{period.start} – {period.current ? <span className="now">{period.end}</span> : period.end}</>}
         </dd>
       </div>
       {showRole && (

@@ -16,11 +16,11 @@ export const skillGroups = [
   },
   {
     title: 'Data',
-    skills: ['SQL Server', 'T-SQL', 'Data migration', 'RDLC reporting'],
+    skills: ['SQL Server', 'T-SQL', 'SQLite', 'Data migration', 'RDLC reporting'],
   },
   {
     title: 'Front end & mobile',
-    skills: ['React', 'React Native / Expo', 'Angular.js', 'JavaScript', 'jQuery', 'Tailwind CSS'],
+    skills: ['React', 'React Native / Expo', 'Flutter / Dart', 'Angular.js', 'JavaScript', 'jQuery', 'Tailwind CSS'],
   },
   {
     title: 'Infrastructure',

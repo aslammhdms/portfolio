@@ -1,6 +1,6 @@
 /**
  * Projects for the Work section, the terminal and (later) the palette and print view:
- * four featured rows that share one structure, then two compact "Also built" rows.
+ * four featured rows that share one structure, then compact "Also built" rows.
  *
  * Facts and wording follow the résumé (public/doc/Aslam_Muhammed_Resume.pdf) and the
  * earlier site. Only true numbers: 19 branches, 100+ staff, ~90 data entities, 2–3 client
@@ -20,14 +20,16 @@ export type ProjectId =
   | 'skien-suite'
   | 'almadina-website'
   | 'madina-insight'
-  | 'retail-mobile';
+  | 'retail-mobile'
+  | 'spendsheet';
 
-export type ProjectStatus = 'private' | 'live' | 'in-progress';
+export type ProjectStatus = 'private' | 'live' | 'in-progress' | 'open-source';
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
   private: 'Private',
   live: 'Live',
   'in-progress': 'In progress',
+  'open-source': 'Open source',
 };
 
 /** 'YYYY' or 'YYYY-MM'. `end: null` means it is still going. */
@@ -268,6 +270,29 @@ export const featuredProjects: FeaturedProject[] = [
 
 export const alsoBuilt: CompactProject[] = [
   {
+    id: 'spendsheet',
+    featured: false,
+    name: 'SpendSheet',
+    shortName: 'SpendSheet',
+    org: 'Personal project',
+    role: 'Sole developer',
+    period: { start: '2026-02', end: '2026-02' },
+    status: 'open-source',
+    summary:
+      'An offline-first Android expense tracker in Flutter that keeps your data in your own Google Sheet, with 450+ automated tests.',
+    stack: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Google Sheets API'],
+    skills: ['Flutter / Dart', 'SQLite'],
+    details: [
+      'Offline-first sync: every write lands in SQLite and a sync queue first, then syncs to Google Sheets in the background, last write wins, without letting a remote pull undo a pending local delete.',
+      'Expenses, income and transfers across accounts, budgets, loans between people, and charts of where the money goes.',
+      'Google Sign-In with Sheets and Drive access, a biometric lock, and 450+ unit, widget and integration tests.',
+    ],
+    link: {
+      label: 'Code on GitHub',
+      href: 'https://github.com/aslammhdms/SpendApp',
+    },
+  },
+  {
     id: 'madina-insight',
     featured: false,
     name: 'Madina Insight',
@@ -333,7 +358,7 @@ export function periodParts(period: Period): { start: string; end: string; curre
 /** 'Sep 2025 – Aug 2026', 'Sep 2026 – now', '2021 – 2025'. */
 export function formatPeriod(period: Period): string {
   const { start, end } = periodParts(period);
-  return `${start} – ${end}`;
+  return start === end ? start : `${start} – ${end}`;
 }
 
 /**

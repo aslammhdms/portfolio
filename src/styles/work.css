@@ -863,8 +863,8 @@
 }
 
 /* ============================================================
-   Also built: two compact entries (side by side from 900px, in
-   columns 3–7 and 8–12 on the rail grid), then LinkedIn.
+   Also built: compact entries (two to a line from 900px, in
+   columns 3–12 on the rail grid), then LinkedIn.
    ============================================================ */
 .also {
   padding-top: 40px;

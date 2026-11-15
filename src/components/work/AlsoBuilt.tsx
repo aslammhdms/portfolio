@@ -9,7 +9,7 @@ interface AlsoBuiltProps {
 }
 
 /**
- * Two compact entries under the featured rows: no visuals, no cards. Name, meta,
+ * Compact entries under the featured rows: no visuals, no cards. Name, meta,
  * one line, the stack, and 'What I built' as an inline disclosure. Side by side in
  * the text and visual columns on wide screens, stacked below that. Then the way
  * to everything else: LinkedIn.
