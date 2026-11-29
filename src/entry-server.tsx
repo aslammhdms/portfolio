@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import Root from './Root';
 import NotFound from './NotFound';
-import { buildVCard, personJsonLd, profile, unprovenSkills } from './content';
+import { buildVCard, llmsTxt as buildLlmsTxt, profile, siteJsonLd, unprovenSkills } from './content';
 
 /**
  * Build-time prerender (scripts/prerender.mjs puts the result into dist/index.html).
@@ -27,8 +27,13 @@ export function vcard(): { path: string; text: string } {
   return { path: profile.vcard.path, text: buildVCard() };
 }
 
-/** The home page's Person JSON-LD, serialised for a <script type="application/ld+json"> tag. */
+/** The home page's JSON-LD graph (site, profile page, person, projects), serialised for a <script type="application/ld+json"> tag. */
 export function jsonLd(): string {
   // '<' is escaped so no string in the content can close the script element.
-  return JSON.stringify(personJsonLd()).replace(/</g, '\\u003c');
+  return JSON.stringify(siteJsonLd()).replace(/</g, '\\u003c');
+}
+
+/** /llms.txt for AI assistants, generated from src/content (scripts/prerender.mjs writes it). */
+export function llmsTxt(): string {
+  return buildLlmsTxt();
 }

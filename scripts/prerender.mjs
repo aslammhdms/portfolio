@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const htmlPath = path.join(root, 'dist', 'index.html');
 const ROOT_MARKER = '<div id="root"></div>';
 
-const { render, render404, jsonLd } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
+const { render, render404, jsonLd, llmsTxt } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 
 let html = await readFile(htmlPath, 'utf8');
 const template = html; // the untouched shell, for the 404 page
@@ -27,7 +27,7 @@ const rootHtml = `<div id="root">${appHtml}</div>`;
 html = html.replace(ROOT_MARKER, () => rootHtml);
 if (!html.includes(rootHtml)) throw new Error('prerender: #root does not hold the rendered app');
 
-// Structured data (Person), generated from src/content. Home page only.
+// Structured data (site, profile page, person, projects), generated from src/content. Home page only.
 html = html.replace('</head>', () => `  <script type="application/ld+json">${jsonLd()}</script>\n  </head>`);
 
 // The deploy base ('/' or '/portfolio/') is whatever Vite used for the stylesheet link.
@@ -43,6 +43,10 @@ if (monaLatin) {
 }
 
 await writeFile(htmlPath, html);
+
+// A Markdown summary for AI assistants at /llms.txt (llmstxt.org), from the same content.
+await writeFile(path.join(root, 'dist', 'llms.txt'), llmsTxt());
+console.log('prerender: dist/llms.txt written');
 console.log(
   `prerender: dist/index.html now holds ${(appHtml.length / 1024).toFixed(1)} KB of prerendered markup` +
     (monaLatin ? ` and preloads ${monaLatin}` : ' (Mona Sans latin file not found, no preload)')
