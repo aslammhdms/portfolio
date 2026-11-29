@@ -38,9 +38,9 @@ export const profile = {
   resume: {
     path: 'doc/Aslam_Muhammed_Resume.pdf',
     fileName: 'Aslam_Muhammed_Resume.pdf',
-    bytes: 189_031,
-    /** 189,031 B / 1024 = 184.6 KB, shown rounded. Built by scripts/build-resume.mjs. */
-    sizeLabel: '185 KB',
+    bytes: 190_103,
+    /** 190,103 B / 1024 = 185.6 KB, shown rounded. Built by scripts/build-resume.mjs. */
+    sizeLabel: '186 KB',
   },
   vcard: { path: 'aslam-muhammed.vcf', fileName: 'Aslam-Muhammed.vcf' },
 

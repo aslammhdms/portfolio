@@ -276,16 +276,17 @@ export const alsoBuilt: CompactProject[] = [
     shortName: 'SpendSheet',
     org: 'Personal project',
     role: 'Sole developer',
-    period: { start: '2026-02', end: '2026-02' },
+    period: { start: '2026-02', end: '2026-11' },
     status: 'open-source',
     summary:
-      'An offline-first Android expense tracker in Flutter that keeps your data in your own Google Sheet, with 450+ automated tests.',
-    stack: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Google Sheets API'],
+      'An offline-first Android expense tracker in Flutter that keeps your data in your own Google Sheet, with 700+ automated tests.',
+    stack: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Google Sheets API', 'Material 3'],
     skills: ['Flutter / Dart', 'SQLite'],
     details: [
       'Offline-first sync: every write lands in SQLite and a sync queue first, then syncs to Google Sheets in the background, last write wins, without letting a remote pull undo a pending local delete.',
-      'Expenses, income and transfers across accounts, budgets, loans between people, and charts of where the money goes.',
-      'Google Sign-In with Sheets and Drive access, a biometric lock, and 450+ unit, widget and integration tests.',
+      'Expenses, income and transfers across accounts, budgets with alerts, repeating payments with reminders, savings goals, loans between people, and spending charts.',
+      'Optional Google Wallet capture that turns payment notifications into expenses to confirm, with a suggested category.',
+      'Google Sign-In with Sheets and Drive access, App Lock, a Material 3 Expressive design in light and dark, and 700+ unit, widget and integration tests.',
     ],
     link: {
       label: 'Code on GitHub',
