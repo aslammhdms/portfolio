@@ -23,8 +23,9 @@ no decoration that does not carry information.
   (`public/fonts/am-figures.woff2`, condensed light numerals for report figures and Work indices).
 - **Layout:** 12 columns. The hero is type only: the name and its fitted role line take columns 1–7, and
   the lede and four facts sit beside them in columns 9–12, from the name's cap line down to the role line
-  (one column on tablets and phones). Work rows use a rail (columns 1–2), text (3–7) and visual (8–12).
-  Hairlines instead of cards. Information is square, actions are round.
+  (one column on tablets and phones). Work rows use a rail (columns 1–2), text (3–7) and visual (8–12);
+  from 1024px a row's visual stays in view until the text beside it ends, which matters once the case
+  study is open. Hairlines instead of cards. Information is square, actions are round.
 - **Signature moments:** the name lock-in (first page view of a session only; never under reduced motion
   or Save-Data); the equal-measure lockup that refits to its column; Stack skills that link to the projects that used them; module-level diagrams for private systems;
   a live terminal band that types `whoami` when it scrolls into view.

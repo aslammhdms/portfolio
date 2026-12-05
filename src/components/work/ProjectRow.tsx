@@ -1,4 +1,5 @@
 import { workAnchorId, type FeaturedProject, type ProjectFacts } from '../../content';
+import useVisualHeight from '../../hooks/useVisualHeight';
 import CopyLink from './CopyLink';
 import { DisclosurePanel, DisclosureToggle } from './Disclosure';
 import Visual from './diagrams/Visual';
@@ -35,11 +36,14 @@ function Facts({ facts }: { facts: ProjectFacts }) {
  *
  * DOM order is title, rail, body, visual, foot: the order a phone shows them (the
  * meta line moves above the title with CSS; it holds nothing focusable). Wide screens
- * place the same parts on the rail grid: rail 1–2, text 3–7, visual 8–12.
+ * place the same parts on the rail grid: rail 1–2, text 3–7, visual 8–12. There the
+ * visual stays in view while the text beside it is taller (an open case study): the
+ * rule is in work.css, and useVisualHeight tells it how tall the figure is.
  */
 export default function ProjectRow({ project, index, caseOpen, onToggleCase }: ProjectRowProps) {
   const key = `work-${project.id}`;
   const caseId = `${key}-case`;
+  const visualRef = useVisualHeight();
 
   return (
     <article id={workAnchorId(project.id)} className="work-row" aria-labelledby={`${key}-title`} data-work-row={project.id}>
@@ -68,7 +72,7 @@ export default function ProjectRow({ project, index, caseOpen, onToggleCase }: P
         </ul>
       </div>
 
-      <div className="row-visual">
+      <div className="row-visual" ref={visualRef}>
         <Visual visual={project.visual} />
       </div>
 

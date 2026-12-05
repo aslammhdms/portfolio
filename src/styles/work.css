@@ -226,6 +226,20 @@
   }
 }
 
+/* Beside the text, the figure stays in view for as long as its row has text left to
+   scroll. With the case study open the text column is several hundred pixels taller
+   than the drawing, which would otherwise leave before the text that explains it.
+   It rests 24px under the top bar. A figure taller than the space between the two
+   bars is raised just far enough to keep its last line 16px above the status bar:
+   --visual-h is its height, kept by useVisualHeight (until that runs, the figure is
+   taken to fit). Scripts only (.js): without them nothing measures the figure. */
+@media (min-width: 1024px) {
+  .js .row-visual > .dg-figure {
+    position: sticky;
+    top: min(calc(var(--topbar-h) + 24px), calc(100svh - var(--statusbar-h) - 16px - var(--visual-h, 0px)));
+  }
+}
+
 /* Where the rail folds into a line (tablet width) the line is already full of mono
    text: the status gets a line of its own rather than trailing the role. */
 @media (min-width: 1024px) and (max-width: 1279px) {
