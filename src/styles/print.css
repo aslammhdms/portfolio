@@ -39,7 +39,7 @@
   .hero-links li:last-child,
   .row-visual,
   .row-actions,
-  .case-study > .case-trace,
+  .row-trace,
   .also .stack-line,
   .also .row-actions,
   .also-details,
@@ -164,7 +164,7 @@
 
   /* ---------- Work: title, meta, summary, figures, bullets, stack, case study ----------
      Diagrams stay hidden; the case study (problem, approach, outcome) is their text
-     equivalent, so it prints open. The trace written out above them walks through the
+     equivalent, so it prints open. The trace written out in the row walks through the
      hidden drawing, so it stays off the page with it. */
   .work-row {
     padding-block: 5mm !important;

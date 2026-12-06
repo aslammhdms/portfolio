@@ -69,10 +69,10 @@ function DiagramFigure({ diagram }: { diagram: Diagram }) {
  * also written out in a status line, so the walk-through never depends on seeing the
  * highlight.
  *
- * While the steps follow the reader through the case study instead (`reading`), the
- * button is not pressed and nothing is announced: the sentence is the one being read,
- * so the line only counts, 'Step 2 of 5'. That also keeps the figure's height still
- * while it is pinned.
+ * While the steps follow the reader through the row's own list instead (`reading`),
+ * the button is not pressed and nothing is announced: the sentence is the one being
+ * read, so the line only counts, 'Step 2 of 5'. That also keeps the figure's height
+ * still while it is pinned.
  */
 function TraceControl({ id }: { id: string }) {
   const trace = traces[id];

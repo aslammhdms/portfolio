@@ -28,7 +28,7 @@ no decoration that does not carry information.
   study is open. Hairlines instead of cards. Information is square, actions are round.
 - **Signature moments:** the name lock-in (first page view of a session only; never under reduced motion
   or Save-Data); the equal-measure lockup that refits to its column; Stack skills that link to the projects that used them; module-level diagrams for private systems, traced
-  step by step when the visitor asks (a button, the terminal, or reading the steps in the case study beside the pinned diagram);
+  step by step by a button, by the terminal, or by scrolling: the steps are written out in the row and light the pinned diagram as they are read;
   a live terminal band that types `whoami` when it scrolls into view.
 - **Motion** is CSS-only and respects `prefers-reduced-motion` and the in-page *Reduce motion* preference.
 

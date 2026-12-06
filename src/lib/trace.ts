@@ -3,23 +3,23 @@ import { traces, type DiagramStep } from '../content';
 import { motionReduced } from './prefs';
 
 /**
- * Diagram traces: one numbered walk through a diagram, never looping and never started
- * by the page itself. The visitor starts it in one of two ways. The diagram's button or
- * the terminal's `trace` plays a timed run (startTrace). Reading does the other: in an
- * open case study, beside the pinned diagram, each step lights as its sentence crosses
- * the middle of the screen and goes out again on the way back up (followTrace, driven
- * by useReadingTrace).
+ * Diagram traces: one numbered walk through a diagram, never looping and never played
+ * on a timer of the page's own. It runs in one of two ways. The diagram's button or the
+ * terminal's `trace` plays a timed run (startTrace). Reading does the other: the steps
+ * are written out in the project's row, beside the pinned diagram, and each one lights
+ * as its sentence passes the middle of the screen and goes out again on the way back
+ * up (followTrace, driven by useReadingTrace). The reader's scrolling is the clock.
  *
  * The highlight is set straight on the diagram's elements (data-lit = the step numbers
  * that lit a part), so the drawing needs no re-render; the button's pressed state, the
- * status line and the case study's list read this store. Reduced motion lights every
+ * status line and the row's list of steps read this store. Reduced motion lights every
  * step of a timed run at once, and reading lights nothing.
  */
 export interface TraceState {
   status: 'idle' | 'running' | 'done';
   /** The step shown (1-based), 0 before the first. */
   step: number;
-  /** Set while the steps follow the reader's place in the case study, not the timer. */
+  /** Set while the steps follow the reader's place in the row's list, not the timer. */
   reading?: boolean;
 }
 
@@ -96,9 +96,12 @@ export function clearTrace(id: string) {
 export async function startTrace(id: string, onStep?: (step: DiagramStep, index: number) => void): Promise<void> {
   const trace = traces[id];
   if (!trace) return;
-  // One trace on the page at a time.
+  // One timed trace on the page at a time. A diagram that follows its reader is left
+  // lit: its steps are still where they were, and nothing would light it again until
+  // the next one crossed the line.
   Object.keys(traces).forEach((other) => {
-    if (other !== id && (state[other]?.status ?? 'idle') !== 'idle') clearTrace(other);
+    const current = state[other] ?? IDLE;
+    if (other !== id && current.status !== 'idle' && !current.reading) clearTrace(other);
   });
   const token = (tokens[id] = (tokens[id] ?? 0) + 1);
   const el = root(id);
@@ -124,18 +127,22 @@ export async function startTrace(id: string, onStep?: (step: DiagramStep, index:
 }
 
 /**
- * Light steps 1..step at once, with no timer: the reader's place in the case study's
- * walk-through decides the step. 0 puts out what reading lit, and leaves a timed run
- * alone. A timed run still playing is cancelled, because the diagram now follows the
- * text. Other diagrams are not touched: two rows can be on screen together, each
- * following its own text, and they would clear each other on every frame.
+ * Light steps 1..step at once, with no timer: the reader's place in the row's list of
+ * steps decides the step. 0 puts out what reading lit, and leaves a timed run alone.
+ * A timed run that is still playing is left to finish: the visitor asked for it, the
+ * terminal is printing its steps, and the page may still be scrolling to the diagram.
+ * The next step to cross the line after it ends takes over. Other diagrams are not
+ * touched: two rows can be on screen together, each following its own text, and they
+ * would clear each other on every frame.
  */
 export function followTrace(id: string, step: number) {
   const trace = traces[id];
   if (!trace) return;
+  const current = state[id] ?? IDLE;
+  if (current.status === 'running' && !current.reading) return;
   const upTo = Math.min(Math.max(step, 0), trace.steps.length);
   if (upTo === 0) {
-    if (state[id]?.reading) clearTrace(id);
+    if (current.reading) clearTrace(id);
     return;
   }
   tokens[id] = (tokens[id] ?? 0) + 1;
