@@ -65,30 +65,37 @@ function DiagramFigure({ diagram }: { diagram: Diagram }) {
 
 /**
  * 'Trace a ticket' / 'Trace a receipt': follows one example through the drawing, one
- * numbered step at a time (lib/trace.ts). Pressing again clears it. The current step is also written out in a status line, so the
- * walk-through never depends on seeing the highlight.
+ * numbered step at a time (lib/trace.ts). Pressing again clears it. The current step is
+ * also written out in a status line, so the walk-through never depends on seeing the
+ * highlight.
+ *
+ * While the steps follow the reader through the case study instead (`reading`), the
+ * button is not pressed and nothing is announced: the sentence is the one being read,
+ * so the line only counts, 'Step 2 of 5'. That also keeps the figure's height still
+ * while it is pinned.
  */
 function TraceControl({ id }: { id: string }) {
   const trace = traces[id];
-  const { status, step } = useTrace(id);
+  const { status, step, reading } = useTrace(id);
   const current = status === 'idle' ? null : trace.steps[step - 1];
+  const pressed = status !== 'idle' && !reading;
   return (
     <div className="dg-trace">
-      <button type="button" className="pill pill-outline trace-btn" data-active={status !== 'idle' ? '' : undefined} onClick={() => toggleTrace(id)}>
+      <button type="button" className="pill pill-outline trace-btn" data-active={pressed ? '' : undefined} onClick={() => toggleTrace(id)}>
         {trace.button}
-        {status !== 'idle' && <span className="sr-only"> (press again to clear)</span>}
+        {pressed && <span className="sr-only"> (press again to clear)</span>}
       </button>
-      {/* One announcement when the walk ends; the per-step line below is for eyes only. */}
+      {/* One announcement when a timed walk ends; the per-step line below is for eyes only. */}
       <span className="sr-only" role="status">
-        {status === 'done' ? `Trace finished: ${trace.steps.length} steps. The same list is under Read as text.` : ''}
+        {status === 'done' && !reading ? `Trace finished: ${trace.steps.length} steps. The same list is under Read as text.` : ''}
       </span>
       <p className="trace-status" aria-hidden="true">
         {current && (
           <>
             <span className="trace-n">
               Step {step} of {trace.steps.length}
-            </span>{' '}
-            {current.text}
+            </span>
+            {!reading && <> {current.text}</>}
           </>
         )}
       </p>

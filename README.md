@@ -27,7 +27,8 @@ no decoration that does not carry information.
   from 1024px a row's visual stays in view until the text beside it ends, which matters once the case
   study is open. Hairlines instead of cards. Information is square, actions are round.
 - **Signature moments:** the name lock-in (first page view of a session only; never under reduced motion
-  or Save-Data); the equal-measure lockup that refits to its column; Stack skills that link to the projects that used them; module-level diagrams for private systems;
+  or Save-Data); the equal-measure lockup that refits to its column; Stack skills that link to the projects that used them; module-level diagrams for private systems, traced
+  step by step when the visitor asks (a button, the terminal, or reading the steps in the case study beside the pinned diagram);
   a live terminal band that types `whoami` when it scrolls into view.
 - **Motion** is CSS-only and respects `prefers-reduced-motion` and the in-page *Reduce motion* preference.
 

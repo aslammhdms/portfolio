@@ -3,16 +3,24 @@ import { traces, type DiagramStep } from '../content';
 import { motionReduced } from './prefs';
 
 /**
- * Diagram traces: one numbered walk through a diagram, started only by the visitor
- * (the diagram's button or the terminal's `trace`), never looping. The highlight is
- * set straight on the diagram's elements (data-lit = the step numbers that lit a
- * part), so the drawing needs no re-render; the button's pressed state and the status
- * line read this store. Reduced motion lights every step at once.
+ * Diagram traces: one numbered walk through a diagram, never looping and never started
+ * by the page itself. The visitor starts it in one of two ways. The diagram's button or
+ * the terminal's `trace` plays a timed run (startTrace). Reading does the other: in an
+ * open case study, beside the pinned diagram, each step lights as its sentence crosses
+ * the middle of the screen and goes out again on the way back up (followTrace, driven
+ * by useReadingTrace).
+ *
+ * The highlight is set straight on the diagram's elements (data-lit = the step numbers
+ * that lit a part), so the drawing needs no re-render; the button's pressed state, the
+ * status line and the case study's list read this store. Reduced motion lights every
+ * step of a timed run at once, and reading lights nothing.
  */
 export interface TraceState {
   status: 'idle' | 'running' | 'done';
   /** The step shown (1-based), 0 before the first. */
   step: number;
+  /** Set while the steps follow the reader's place in the case study, not the timer. */
+  reading?: boolean;
 }
 
 const IDLE: TraceState = { status: 'idle', step: 0 };
@@ -115,9 +123,31 @@ export async function startTrace(id: string, onStep?: (step: DiagramStep, index:
   set(id, { status: 'done', step: n });
 }
 
+/**
+ * Light steps 1..step at once, with no timer: the reader's place in the case study's
+ * walk-through decides the step. 0 puts out what reading lit, and leaves a timed run
+ * alone. A timed run still playing is cancelled, because the diagram now follows the
+ * text. Other diagrams are not touched: two rows can be on screen together, each
+ * following its own text, and they would clear each other on every frame.
+ */
+export function followTrace(id: string, step: number) {
+  const trace = traces[id];
+  if (!trace) return;
+  const upTo = Math.min(Math.max(step, 0), trace.steps.length);
+  if (upTo === 0) {
+    if (state[id]?.reading) clearTrace(id);
+    return;
+  }
+  tokens[id] = (tokens[id] ?? 0) + 1;
+  root(id)?.setAttribute('data-trace', 'on');
+  paint(id, upTo);
+  set(id, { status: upTo === trace.steps.length ? 'done' : 'running', step: upTo, reading: true });
+}
+
+/** The button. While the steps follow the reader it is not pressed, so it plays the timed run. */
 export function toggleTrace(id: string) {
-  const current = state[id]?.status ?? 'idle';
-  if (current === 'idle') void startTrace(id);
+  const current = state[id] ?? IDLE;
+  if (current.status === 'idle' || current.reading) void startTrace(id);
   else clearTrace(id);
 }
 

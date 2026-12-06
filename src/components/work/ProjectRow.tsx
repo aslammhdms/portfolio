@@ -1,9 +1,10 @@
-import { workAnchorId, type FeaturedProject, type ProjectFacts } from '../../content';
+import { traces, workAnchorId, type FeaturedProject, type ProjectFacts, type Trace } from '../../content';
 import useVisualHeight from '../../hooks/useVisualHeight';
 import CopyLink from './CopyLink';
 import { DisclosurePanel, DisclosureToggle } from './Disclosure';
 import Visual from './diagrams/Visual';
 import { Figures, ProjectMeta, StackLine } from './parts';
+import TraceSteps from './TraceSteps';
 
 interface ProjectRowProps {
   project: FeaturedProject;
@@ -39,11 +40,17 @@ function Facts({ facts }: { facts: ProjectFacts }) {
  * place the same parts on the rail grid: rail 1–2, text 3–7, visual 8–12. There the
  * visual stays in view while the text beside it is taller (an open case study): the
  * rule is in work.css, and useVisualHeight tells it how tall the figure is.
+ *
+ * A project whose diagram has a trace opens its case study with that trace written
+ * out (TraceSteps), before Problem, Approach and Outcome. It comes first for a reason:
+ * the steps light the diagram as they cross the middle of the screen, and the diagram
+ * only stays pinned while there is text left below it.
  */
 export default function ProjectRow({ project, index, caseOpen, onToggleCase }: ProjectRowProps) {
   const key = `work-${project.id}`;
   const caseId = `${key}-case`;
   const visualRef = useVisualHeight();
+  const trace: Trace | undefined = traces[project.visual.id];
 
   return (
     <article id={workAnchorId(project.id)} className="work-row" aria-labelledby={`${key}-title`} data-work-row={project.id}>
@@ -86,6 +93,14 @@ export default function ProjectRow({ project, index, caseOpen, onToggleCase }: P
         </div>
         <DisclosurePanel id={caseId} open={caseOpen} className="case-panel">
           <dl className="case-study">
+            {trace && (
+              <div className="case-trace">
+                <dt>{trace.button}</dt>
+                <dd>
+                  <TraceSteps id={project.visual.id} open={caseOpen} />
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Problem</dt>
               <dd>{project.caseStudy.problem}</dd>
