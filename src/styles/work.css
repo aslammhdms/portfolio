@@ -1233,3 +1233,9 @@ html.rm .swap > * {
 html.rm .amd.replay .hero-name > span {
   animation: none;
 }
+
+/* A figure counting up (CountUp): its width is held inline; the digits keep one width. */
+.figure-count {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}

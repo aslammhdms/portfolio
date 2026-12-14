@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { traces, type DiagramStep } from '../content';
+import { loadMotion } from './motion';
 import { motionReduced } from './prefs';
 
 /**
@@ -53,6 +54,46 @@ function root(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`.dg[data-diagram="${id}"]`);
 }
 
+/** The step each diagram last showed, so only a step forward flashes. */
+const painted: Record<string, number> = {};
+
+/**
+ * The accent at 16% over a part's own fill: a see-through tint where the part has none,
+ * a mixed solid where it has one (a filled chip must not turn see-through mid-flash).
+ */
+function washOver(rest: string, accent: string): string {
+  const [r = 0, g = 0, b = 0, a = 1] = (rest.match(/[\d.]+/g) ?? []).map(Number);
+  const [ar = 0, ag = 0, ab = 0] = accent.split(/[\s,]+/).map(Number);
+  if (a === 0) return `rgba(${ar}, ${ag}, ${ab}, 0.16)`;
+  const mix = (x: number, y: number) => Math.round(x * 0.84 + y * 0.16);
+  return `rgba(${mix(r, ar)}, ${mix(g, ag)}, ${mix(b, ab)}, ${a})`;
+}
+
+/**
+ * The parts a step has just lit take a wash of the accent that fades out over half a
+ * second, so the eye goes to them; the inset line and the number stay (work.css). Only
+ * on the way forward: stepping back, or a part lit again by a later step, would flash
+ * what the reader has already seen. Skipped under reduced motion.
+ */
+function flash(nodes: HTMLElement[]) {
+  if (!nodes.length || motionReduced()) return;
+  void loadMotion().then((motion) => {
+    if (!motion) return;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent-ink').trim();
+    if (!accent) return;
+    nodes.forEach((node) => {
+      if (!node.isConnected) return;
+      const rest = getComputedStyle(node).backgroundColor;
+      const run = motion.animate(
+        node,
+        { backgroundColor: [washOver(rest, accent), rest] },
+        { duration: 0.6, ease: [0.2, 0, 0, 1] },
+      );
+      void run.finished.then(() => node.style.removeProperty('background-color'));
+    });
+  });
+}
+
 /** Light steps 1..upTo: each part gets the numbers of the steps that name it. */
 function paint(id: string, upTo: number) {
   const el = root(id);
@@ -74,6 +115,11 @@ function paint(id: string, upTo: number) {
       });
   });
   el.setAttribute('data-trace-step', String(upTo));
+  if (upTo > (painted[id] ?? 0)) {
+    const fresh = new Set(trace.steps[upTo - 1]?.nodes ?? []);
+    flash(all.filter((n) => fresh.has(n.dataset.node ?? '')));
+  }
+  painted[id] = upTo;
 }
 
 export function clearTrace(id: string) {
@@ -85,6 +131,7 @@ export function clearTrace(id: string) {
   });
   el?.removeAttribute('data-trace-step');
   el?.removeAttribute('data-trace');
+  painted[id] = 0;
   set(id, IDLE);
 }
 

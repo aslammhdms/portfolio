@@ -1,3 +1,4 @@
+import CountUp from './CountUp';
 import { STATUS_LABEL, periodParts, type Figure, type Project, type ProjectStatus } from '../../content';
 
 /** Private / In progress / Live: a quiet label, not a button (no hover, no colour). */
@@ -65,19 +66,22 @@ export function StackLine({ items, id }: { items: string[]; id: string }) {
  * Report figures: condensed light numerals with the unit in Cascadia caps beside them,
  * top-aligned. Qualifiers ('~', '+') are set at full size, in ink. Where the symbols
  * would be read out literally, a spoken version replaces them for screen readers.
+ * The numerals count up once on the way in (CountUp).
  */
 export function Figures({ figures }: { figures: Figure[] }) {
   return (
     <ul className="figures" role="list" aria-label="Figures">
       {figures.map((figure) => (
         <li key={figure.unit} className="figure">
-          <span className="figure-value" aria-hidden={figure.spoken ? true : undefined}>
-            {figure.value}
+          {/* The numeral counts up as it comes into view (CountUp), so screen readers get
+              the figure from the line below and never hear the count. */}
+          <span className="figure-value" aria-hidden="true">
+            <CountUp value={figure.value} />
           </span>{' '}
-          <span className="figure-unit" aria-hidden={figure.spoken ? true : undefined}>
+          <span className="figure-unit" aria-hidden="true">
             {figure.unit}
           </span>
-          {figure.spoken && <span className="sr-only">{figure.spoken}</span>}
+          <span className="sr-only">{figure.spoken ?? `${figure.value} ${figure.unit}`}</span>
         </li>
       ))}
     </ul>
