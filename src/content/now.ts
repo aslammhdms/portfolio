@@ -6,8 +6,8 @@
 export const now = {
   long: 'Software Engineer at Tristar Engineering & Construction, moving the company from ePROMIS to Tricore ERP.',
   short: 'Software Engineer, Tristar',
-  updated: 'Nov 2026',
-  updatedISO: '2026-11',
+  updated: 'Dec 2026',
+  updatedISO: '2026-12',
 } as const;
 
 /** Year of the last content update, for the footer copyright. Static, so prerender and hydration agree. */

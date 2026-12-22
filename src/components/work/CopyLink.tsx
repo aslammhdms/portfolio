@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { workAnchorId, type ProjectId } from '../../content';
+import { projectPageHref, workAnchorId, type ProjectId } from '../../content';
 import { copyText } from '../../lib/clipboard';
 import { LinkIcon } from '../icons';
 
@@ -13,7 +13,8 @@ const ANNOUNCE: Record<CopyState, string> = {
 };
 
 /**
- * Copies the address of a project row (…/#work/<id>) and confirms in place: the label
+ * Copies the address of the project's own page (…/work/<id>/), which unfurls with that
+ * project's title and picture where a #fragment would show the home page's, and confirms in place: the label
  * flips to 'Copied' for two seconds. All three labels share one grid cell, so the
  * button never changes width. The URL is built at click time from the current page,
  * so it works on any host and base path.
@@ -25,10 +26,9 @@ export default function CopyLink({ id, name }: { id: ProjectId; name: string }) 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const onClick = async () => {
-    const hash = `#${workAnchorId(id)}`;
-    const ok = await copyText(`${window.location.origin}${window.location.pathname}${hash}`);
-    // If the clipboard refused, put the link where it can still be copied by hand.
-    if (!ok) window.history.replaceState(null, '', hash);
+    const ok = await copyText(new URL(projectPageHref(id), window.location.origin).href);
+    // If the clipboard refused, put the row's address where it can still be copied by hand.
+    if (!ok) window.history.replaceState(null, '', `#${workAnchorId(id)}`);
     setState(ok ? 'copied' : 'failed');
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('idle'), 2000);

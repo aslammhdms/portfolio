@@ -1,17 +1,19 @@
 /**
  * Projects for the Work section, the terminal and (later) the palette and print view:
- * four featured rows that share one structure, then compact "Also built" rows.
+ * five featured rows that share one structure, then compact "Also built" rows.
  *
  * Facts and wording follow the résumé (public/doc/Aslam_Muhammed_Resume.pdf) and the
  * earlier site. Only true numbers: 19 branches, 100+ staff, ~90 data entities, 2–3 client
- * implementations at a time, 4 years. A project without numbers shows an honest status
+ * implementations at a time, 4 years; SpendSheet's 700+ tests and 8 synced record
+ * types are counted in its public repository. A project without numbers shows an honest status
  * or scope line instead, and 19 branches is a figure once, under HelpDesk.
  *
  * Dates: Aslam has not confirmed single project years, so the Al Madina projects show
  * his employment period there; a current project ends in 'now'.
  */
 import { formatMonth } from './experience';
-import { helpdeskMap, skienMap, tricoreRun, websiteScope, type ProjectVisual } from './diagrams';
+import { SPENDSHEET_REPO, helpdeskMap, skienMap, spendsheetScreens, tricoreRun, websiteScope, type ProjectVisual } from './diagrams';
+import { asset } from './profile';
 import type { SkillName } from './skills';
 
 export type ProjectId =
@@ -266,12 +268,9 @@ export const featuredProjects: FeaturedProject[] = [
     link: { label: 'almadinahypermarket.ae', href: 'https://almadinahypermarket.ae' },
     visual: websiteScope,
   },
-];
-
-export const alsoBuilt: CompactProject[] = [
   {
     id: 'spendsheet',
-    featured: false,
+    featured: true,
     name: 'SpendSheet',
     shortName: 'SpendSheet',
     org: 'Personal project',
@@ -280,19 +279,42 @@ export const alsoBuilt: CompactProject[] = [
     status: 'open-source',
     summary:
       'An offline-first Android expense tracker in Flutter that keeps your data in your own Google Sheet, with 700+ automated tests.',
+    facts: {
+      kind: 'figures',
+      figures: [
+        { value: '700+', unit: 'automated tests', spoken: 'More than 700 automated tests' },
+        { value: '8', unit: 'record types synced' },
+      ],
+    },
+    bullets: [
+      {
+        lead: 'Offline-first sync.',
+        text: 'Every write lands in SQLite and a sync queue first, then goes to Google Sheets in the background. A pull never overwrites a change that is still waiting to be sent.',
+      },
+      {
+        lead: 'The whole budget.',
+        text: 'Expenses, income and transfers across accounts, budgets with alerts, repeating payments with reminders, savings goals, loans between people, and spending charts.',
+      },
+      {
+        lead: 'Less typing.',
+        text: 'Optional Google Wallet capture turns payment notifications into expenses to confirm, with a suggested category, read on the phone and sent nowhere.',
+      },
+    ],
     stack: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Google Sheets API', 'Material 3'],
     skills: ['Flutter / Dart', 'SQLite'],
-    details: [
-      'Offline-first sync: every write lands in SQLite and a sync queue first, then syncs to Google Sheets in the background, last write wins, without letting a remote pull undo a pending local delete.',
-      'Expenses, income and transfers across accounts, budgets with alerts, repeating payments with reminders, savings goals, loans between people, and spending charts.',
-      'Optional Google Wallet capture that turns payment notifications into expenses to confirm, with a suggested category.',
-      'Google Sign-In with Sheets and Drive access, App Lock, a Material 3 Expressive design in light and dark, and 700+ unit, widget and integration tests.',
-    ],
-    link: {
-      label: 'Code on GitHub',
-      href: 'https://github.com/aslammhdms/SpendApp',
+    caseStudy: {
+      problem:
+        'An expense tracker has to work with no signal, and its data should belong to the person who typed it in. A spreadsheet is a good home for that data, but it is slow, needs a connection and can be edited by hand.',
+      approach:
+        'The phone’s SQLite database answers every screen. A queue records what the spreadsheet has not seen yet, and a sync engine pushes that first and pulls second.',
+      outcome: 'Open source under the MIT licence, with 700+ unit, widget and integration tests.',
     },
+    link: { label: 'Code on GitHub', href: SPENDSHEET_REPO },
+    visual: spendsheetScreens,
   },
+];
+
+export const alsoBuilt: CompactProject[] = [
   {
     id: 'madina-insight',
     featured: false,
@@ -368,6 +390,13 @@ export function formatPeriod(period: Period): string {
  * page's script runs.
  */
 export const workAnchorId = (id: ProjectId): string => `work/${id}`;
+
+/**
+ * Every featured project also has a page of its own, work/<id>/ (src/ProjectPage.tsx),
+ * prerendered with its own title and link preview. Resolved against the deploy base.
+ */
+export const projectPagePath = (id: ProjectId): string => `work/${id}/`;
+export const projectPageHref = (id: ProjectId): string => asset(projectPagePath(id));
 
 /** The project a location hash points at ('#work/tricore' → 'tricore'), or null. */
 export function projectFromHash(hash: string): ProjectId | null {

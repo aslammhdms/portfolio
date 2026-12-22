@@ -6,13 +6,64 @@
 import { coreSkills } from './derive';
 import { bio, education, experience, formatRange, resumeSummary } from './experience';
 import { profile } from './profile';
-import { STATUS_LABEL, formatPeriod, projects, workAnchorId } from './projects';
+import { STATUS_LABEL, featuredProjects, formatPeriod, projectPagePath, projects, workAnchorId, type Project, type ProjectId } from './projects';
 import { skillGroups, toolbox } from './skills';
 import { availability } from './availability';
 import { SITE_URL } from './site';
 
 const PERSON_ID = `${SITE_URL}#person`;
 const abs = (p: string) => `${SITE_URL}${p.replace(/^\//, '')}`;
+
+/** Where a project is best read: its own page if it has one, its row on the home page if not. */
+const projectUrl = (p: Project) => (p.featured ? abs(projectPagePath(p.id)) : `${SITE_URL}#${workAnchorId(p.id)}`);
+
+/** A project as a schema.org work, for the home page's list and its own page. */
+function projectWork(p: Project): Record<string, unknown> {
+  const code = p.link?.href.includes('github.com');
+  return {
+    '@type': code ? 'SoftwareSourceCode' : 'CreativeWork',
+    name: p.name,
+    description: p.summary,
+    url: projectUrl(p),
+    creator: { '@id': PERSON_ID },
+    keywords: p.stack.join(', '),
+    ...(code ? { codeRepository: p.link?.href } : p.link ? { sameAs: p.link.href } : {}),
+  };
+}
+
+export interface PageMeta {
+  id: ProjectId;
+  /** Relative to the site root: 'work/helpdesk/'. */
+  path: string;
+  url: string;
+  title: string;
+  description: string;
+  image: string;
+  jsonLd: Record<string, unknown>;
+}
+
+/** The head of every project page (scripts/prerender.mjs writes it), its card (scripts/build-og.mjs) and the sitemap. */
+export const projectPages: PageMeta[] = featuredProjects.map((p) => ({
+  id: p.id,
+  path: projectPagePath(p.id),
+  url: projectUrl(p),
+  title: `${p.name} — ${profile.name}`,
+  description: `${p.summary} ${p.org}, ${formatPeriod(p.period)}.`,
+  image: abs(`og/${p.id}.png`),
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { ...projectWork(p), creator: { '@type': 'Person', '@id': PERSON_ID, name: profile.name, url: SITE_URL } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: profile.name, item: SITE_URL },
+          { '@type': 'ListItem', position: 2, name: p.name, item: projectUrl(p) },
+        ],
+      },
+    ],
+  },
+}));
 
 /** Schema.org Person for the home page. */
 export function personJsonLd(): Record<string, unknown> {
@@ -75,15 +126,7 @@ export function siteJsonLd(): Record<string, unknown> {
         itemListElement: projects.map((p, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          item: {
-            '@type': p.link?.href.includes('github.com') ? 'SoftwareSourceCode' : 'CreativeWork',
-            name: p.name,
-            description: p.summary,
-            url: `${SITE_URL}#${workAnchorId(p.id)}`,
-            creator: { '@id': PERSON_ID },
-            keywords: p.stack.join(', '),
-            ...(p.link?.href.includes('github.com') ? { codeRepository: p.link.href } : p.link ? { sameAs: p.link.href } : {}),
-          },
+          item: projectWork(p),
         })),
       },
     ],
@@ -107,7 +150,7 @@ export function llmsTxt(): string {
   lines.push('', '## Projects', '');
   for (const p of projects) {
     const link = p.link ? ` Link: ${p.link.href}` : '';
-    lines.push(`- [${p.name}](${SITE_URL}#${workAnchorId(p.id)}): ${p.summary} ${p.org}, ${formatPeriod(p.period)}. ${STATUS_LABEL[p.status]}. Stack: ${p.stack.join(', ')}.${link}`);
+    lines.push(`- [${p.name}](${projectUrl(p)}): ${p.summary} ${p.org}, ${formatPeriod(p.period)}. ${STATUS_LABEL[p.status]}. Stack: ${p.stack.join(', ')}.${link}`);
   }
   lines.push('', '## Skills', '');
   for (const g of skillGroups) lines.push(`- ${g.title}: ${g.skills.join(', ')}`);

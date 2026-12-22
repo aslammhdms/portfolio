@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>og</title>
+<!-- Link-preview card of one project page (1200x630): the project, one line about it, and
+     whose it is. Rendered by scripts/build-og.mjs. Same tokens as the site, dark theme. -->
+<style>
+/*AM_DISPLAY*/
+@font-face { font-family: 'Mona Sans Variable'; src: url('/*MONA*/') format('woff2'); font-weight: 200 900; }
+@font-face { font-family: 'Cascadia Mono Variable'; src: url('/*CASCADIA*/') format('woff2'); font-weight: 200 700; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: #131313; color: #EDEDEA; }
+.card { width: 1200px; height: 630px; padding: 72px 80px 64px; display: flex; flex-direction: column; font-family: 'Mona Sans Variable'; }
+.meta { font-family: 'Cascadia Mono Variable'; font-size: 24px; color: #B7B7B5; }
+h1 { margin-top: 28px; font-size: 88px; font-weight: 700; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+.summary { margin-top: 28px; max-width: 960px; font-size: 34px; line-height: 1.4; color: #B7B7B5; text-wrap: pretty; }
+.by { margin-top: auto; padding-top: 28px; border-top: 1px solid #303030; font-family: 'AM Display'; font-size: 44px; line-height: 1; font-synthesis: none; }
+.a { font-stretch: 125%; font-weight: 860; }
+.m { font-stretch: 75%; font-weight: 419; }
+</style>
+</head>
+<body>
+<div class="card">
+  <p class="meta">{{meta}}</p>
+  <h1>{{name}}</h1>
+  <p class="summary">{{summary}}</p>
+  <p class="by"><span class="a">Aslam</span> <span class="m">Muhammed</span></p>
+</div>
+</body>
+</html>

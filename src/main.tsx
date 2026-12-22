@@ -5,6 +5,7 @@ import './styles/chrome.css';
 import './styles/hero.css';
 import './styles/sections.css';
 import './styles/work.css';
+import './styles/project.css';
 import './styles/experience.css';
 import './styles/stack.css';
 import './styles/contact.css';

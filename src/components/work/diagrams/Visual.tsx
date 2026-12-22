@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DIAGRAM_CAPTION, traces, type Diagram, type ProjectVisual, type ScopePanel } from '../../../content';
+import { DIAGRAM_CAPTION, traces, asset, type Diagram, type ProjectVisual, type ScopePanel, type Screen, type ScreensPanel } from '../../../content';
 import { toggleTrace, useTrace } from '../../../lib/trace';
 import { ArrowUpRightIcon } from '../../icons';
 import { DisclosurePanel, DisclosureToggle } from '../Disclosure';
@@ -7,9 +7,26 @@ import ModuleMap from './ModuleMap';
 import ParallelRun from './ParallelRun';
 import ProductMap from './ProductMap';
 
-/** The visual column of a project row: a diagram for private work, a scope panel for public work. */
+/** The visual column of a project row: a diagram for private work, a scope panel or real screens for public work. */
 export default function Visual({ visual }: { visual: ProjectVisual }) {
-  return visual.kind === 'scope' ? <ScopeFigure panel={visual} /> : <DiagramFigure diagram={visual} />;
+  if (visual.kind === 'scope') return <ScopeFigure panel={visual} />;
+  if (visual.kind === 'screens') return <ScreensFigure panel={visual} screens={visual.screens.slice(0, 2)} />;
+  return <DiagramFigure diagram={visual} />;
+}
+
+/** The same visual on the project's own page, which runs no script: nothing to press. */
+export function PageVisual({ visual }: { visual: ProjectVisual }) {
+  if (visual.kind === 'scope') return <ScopeFigure panel={visual} />;
+  if (visual.kind === 'screens') return <ScreensFigure panel={visual} screens={visual.screens} />;
+  return (
+    <figure className="dg-figure" aria-label={visual.title}>
+      <div className="dg">
+        <p className="dg-label">{visual.label}</p>
+        <DiagramBody diagram={visual} />
+      </div>
+      <figcaption className="dg-caption">{DIAGRAM_CAPTION}</figcaption>
+    </figure>
+  );
 }
 
 function DiagramBody({ diagram }: { diagram: Diagram }) {
@@ -127,6 +144,34 @@ function ScopeFigure({ panel }: { panel: ScopePanel }) {
       <figcaption className="dg-caption">
         <a className="dg-caption-link" href={panel.href} target="_blank" rel="noopener noreferrer">
           {panel.domain} · Visit live
+          <ArrowUpRightIcon />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** App screens side by side. The dark shot of a pair is swapped in by CSS with the page's theme. */
+function ScreensFigure({ panel, screens }: { panel: ScreensPanel; screens: Screen[] }) {
+  const image = (screen: Screen, src: string, theme?: 'light' | 'dark') => (
+    <img src={asset(src)} alt={screen.alt} width={panel.width} height={panel.height} loading="lazy" decoding="async" data-shot={theme} />
+  );
+  return (
+    <figure className="dg-figure" aria-label={panel.title}>
+      <ul className="shots" role="list">
+        {screens.map((screen) => (
+          <li key={screen.id}>
+            {image(screen, screen.light, screen.dark ? 'light' : undefined)}
+            {screen.dark && image(screen, screen.dark, 'dark')}
+            <span className="shot-caption">{screen.caption}</span>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="dg-caption">
+        <span>{panel.note}</span>
+        <a className="dg-caption-link" href={panel.link.href} target="_blank" rel="noopener noreferrer">
+          {panel.link.label}
           <ArrowUpRightIcon />
           <span className="sr-only">(opens in a new tab)</span>
         </a>

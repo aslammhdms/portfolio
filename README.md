@@ -3,7 +3,7 @@
 > Portfolio of Aslam Muhammed — Software Engineer · .NET & IT Systems, Abu Dhabi.
 > Live at https://aslammhd.dev/
 
-A fast, accessible single-page portfolio built with React 18, TypeScript, Vite 5 and Tailwind CSS 3,
+A fast, accessible portfolio (one main page, plus a page per featured project) built with React 18, TypeScript, Vite 5 and Tailwind CSS 3,
 prerendered at build time and hydrated on load.
 
 ## Design — v4 "Equal Measure"
@@ -30,7 +30,7 @@ no decoration that does not carry information.
   or Save-Data); the equal-measure lockup that refits to its column; Stack skills that link to the projects that used them; module-level diagrams for private systems, traced
   step by step by a button, by the terminal, or by scrolling: the steps are written out in the row and light the pinned diagram as they are read;
   a live terminal band that types `whoami` when it scrolls into view.
-- **Motion** is CSS-only and respects `prefers-reduced-motion` and the in-page *Reduce motion* preference.
+- **Motion** is CSS, plus Motion's `animate` (a lazy chunk) for the figures' count-up and the trace flash. All of it respects `prefers-reduced-motion` and the in-page *Reduce motion* preference.
 
 ## The terminal, palette and shortcuts
 
@@ -60,16 +60,24 @@ Everything the page shows comes from typed modules in `src/content/`. Components
 | `now.ts`, `availability.ts` | The NOW line and the one availability line (hero and Contact only) |
 | `experience.ts`, `history.ts` | Jobs, education, certifications |
 | `projects.ts`, `diagrams.ts` | Featured and compact projects; module-level diagrams with "Read as text" steps |
+| `deepDives.ts` | How a public project works, with links to its code and tests, pinned to a commit (project page only) |
 | `skills.ts`, `derive.ts` | Skill catalogue; evidence derived from projects (the prerender fails if a skill has no project) |
 | `site.ts` | Section copy, colophon, `SITE_URL` |
-| `seo.ts` | Person JSON-LD, generated into `dist/index.html` |
+| `seo.ts` | JSON-LD, `llms.txt`, and the head of every project page |
 
 ### How to update content
 
 1. Edit the module above. Only claim numbers that are true (5 years, 19 branches, 100+ staff, ~90 data entities).
 2. Bump `now.updated` / `now.updatedISO` in `now.ts` (drives the footer and the copyright year).
 3. Replace the résumé PDF in `public/doc/` (keep the file name) and update `profile.resume.bytes` and `sizeLabel`.
-4. `npm run build && npm run check:budgets`.
+4. If a featured project's name, summary or dates changed, run `node scripts/build-og.mjs` (its link-preview card).
+5. `npm run build && npm run check:budgets && npm test`.
+
+### Project pages
+
+Every featured project has a page at `/work/<id>/` (`src/ProjectPage.tsx`), prerendered from the same
+content with its own title, preview card and structured data. The pages load no app bundle. They exist only
+in the build: use `npm run build && npm run preview` to see them, not `npm run dev`.
 
 ## Getting started
 
@@ -80,6 +88,8 @@ npm run build          # tsc, client build, SSR build, prerender, vCard
 npm run preview        # preview the production build
 npm run lint           # ESLint (max-warnings 0)
 npm run check:budgets  # size budgets on the built dist/
+npm test               # checks the built dist/: links, ids, head tags, structured data, CSP
+npm run test:e2e       # Playwright + axe on the built site (npx playwright install chromium, once)
 ```
 
 ## Scripts
@@ -88,6 +98,10 @@ Run by the build:
 
 - `scripts/prerender.mjs` renders the app with the SSR bundle into `dist/index.html`, adds the Person
   JSON-LD and a preload for the body font, and writes `dist/404.html` (same shell, no app bundle).
+- `scripts/build-sitemap.mjs` writes `dist/sitemap.xml` from the pages that were built.
+- `scripts/build-headers.mjs` writes `dist/_headers`: the security headers and asset caching Cloudflare applies.
+  The Content-Security-Policy lists each inline script by hash, and allows no other host except Cloudflare Web
+  Analytics. **A new third-party script, font or image host must be added there, or the browser will block it.**
 - `scripts/build-vcard.mjs` writes `dist/aslam-muhammed.vcf` from `src/content`, so it cannot drift.
 
 Run by hand (outputs are committed; the site build needs neither Python nor a browser):
@@ -95,11 +109,16 @@ Run by hand (outputs are committed; the site build needs neither Python nor a br
 - `scripts/subset-fonts.py` (fontTools + brotli) cuts AM Display and AM Figures from the pinned
   `@fontsource-variable/mona-sans@5.3.0`, renames them (the OFL reserves the name "Mona"), writes
   `public/fonts/am-figures.woff2` and `public/fonts/OFL.txt`, and updates the inline `@font-face` in `index.html`.
-- `scripts/build-og.mjs` renders `public/og.png` (1200×630 link preview) from `scripts/og/og.html` with
+- `scripts/build-og.mjs` renders `public/og.png` and `public/og/<id>.png` (1200×630 link previews) from `scripts/og/` with
   Playwright (`npm i --no-save playwright`, then `node scripts/build-og.mjs`; Pillow shrinks the PNG).
   Re-run it if the name face or the title changes.
 - `scripts/check-budgets.mjs` (`npm run check:budgets`) fails if eager JS is over 90 KB gzip, total JS over
   130 KB, CSS over 20 KB, or `dist/index.html` over 120 KB. It is not part of the Cloudflare build.
+
+## CI
+
+`.github/workflows/ci.yml` runs lint, build, budgets and both test suites on every push to `main` and every pull
+request. Cloudflare deploys on its own and does not wait for it.
 
 ## Deployment
 

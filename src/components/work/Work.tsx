@@ -5,7 +5,7 @@ import AlsoBuilt from './AlsoBuilt';
 import ProjectRow from './ProjectRow';
 
 /**
- * 01 — Work. Four featured rows on the rail grid, then 'Also built'. Every row has an
+ * 01 — Work. Five featured rows on the rail grid, then 'Also built'. Every row has an
  * address, #work/<id>: the row's element id, so the browser scrolls to it by itself
  * (also on first load, before any script runs); this component then opens that row's
  * case study. Disclosures start closed, so the prerendered HTML and the first client

@@ -177,6 +177,12 @@
   .work .disclosure-inner {
     overflow: visible !important;
   }
+  /* SpendSheet's summary and bullets already say it; its figures and case study would push
+     the CV to a seventh page. */
+  .work [data-work-row='spendsheet'] .figures,
+  .work [data-work-row='spendsheet'] .disclosure {
+    display: none !important;
+  }
   .work .row-bullets {
     margin-top: 3mm !important;
   }

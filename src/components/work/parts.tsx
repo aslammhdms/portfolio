@@ -1,5 +1,5 @@
 import CountUp from './CountUp';
-import { STATUS_LABEL, periodParts, type Figure, type Project, type ProjectStatus } from '../../content';
+import { STATUS_LABEL, periodParts, type CaseStudy, type Figure, type Project, type ProjectFacts, type ProjectStatus } from '../../content';
 
 /** Private / In progress / Live: a quiet label, not a button (no hover, no colour). */
 export function StatusPill({ status }: { status: ProjectStatus }) {
@@ -85,5 +85,42 @@ export function Figures({ figures }: { figures: Figure[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Figures between hairlines, or the honest status or scope line in their place. */
+export function Facts({ facts }: { facts: ProjectFacts }) {
+  if (facts.kind === 'figures') return <Figures figures={facts.figures} />;
+  return (
+    <p className="row-line" data-kind={facts.kind}>
+      <span className="row-line-label">
+        {facts.kind === 'status' ? 'Status' : 'Scope'}
+        <span className="sr-only">:</span>
+      </span>{' '}
+      <span className="row-line-text">
+        {facts.kind === 'status' && <span className="dot" aria-hidden="true" />}
+        {facts.text}
+      </span>
+    </p>
+  );
+}
+
+/** Problem / Approach / Outcome as ledger rows. */
+export function CaseStudyList({ study }: { study: CaseStudy }) {
+  return (
+    <dl className="case-study">
+      <div>
+        <dt>Problem</dt>
+        <dd>{study.problem}</dd>
+      </div>
+      <div>
+        <dt>Approach</dt>
+        <dd>{study.approach}</dd>
+      </div>
+      <div>
+        <dt>Outcome</dt>
+        <dd>{study.outcome}</dd>
+      </div>
+    </dl>
   );
 }

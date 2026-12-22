@@ -1,7 +1,8 @@
 /**
- * The visuals of the four featured projects. Private systems are drawn as module-level
+ * The visuals of the featured projects. Private systems are drawn as module-level
  * diagrams, typeset in HTML (never screenshots of internal screens). The public website
- * gets a typeset scope panel until real screenshots can be captured.
+ * gets a typeset scope panel until real screenshots can be captured, and SpendSheet,
+ * which is public, shows its own screens (sample data).
  *
  * Every node and step below is a DRAFT for Aslam's sign-off (the list he reviews mirrors
  * this file). Ownership is shown in words and stroke style, never by colour alone:
@@ -108,8 +109,31 @@ export interface ScopePanel {
   build: string[];
 }
 
+/** One app screen. `dark` is the same screen in the dark theme, shown when the page is dark. */
+export interface Screen {
+  id: string;
+  light: string;
+  dark?: string;
+  alt: string;
+  caption: string;
+}
+
+/** Public work with screenshots: two of them in the project's row, all of them on its page. */
+export interface ScreensPanel {
+  kind: 'screens';
+  id: string;
+  title: string;
+  note: string;
+  /** The public code. */
+  link: { label: string; href: string };
+  /** Every image has the same size, in px. */
+  width: number;
+  height: number;
+  screens: Screen[];
+}
+
 export type Diagram = ModuleMap | ParallelRun | ProductMap;
-export type ProjectVisual = Diagram | ScopePanel;
+export type ProjectVisual = Diagram | ScopePanel | ScreensPanel;
 
 /** Diagrams that can be traced, by diagram id. */
 export const traces: Record<string, Trace> = {};
@@ -335,6 +359,60 @@ export const websiteScope: ScopePanel = {
     { id: 'app', label: 'App downloads' },
   ],
   build: ['React SPA, client-side routing', 'Dark mode', 'Responsive', 'IIS / Windows Server'],
+};
+
+export const SPENDSHEET_REPO = 'https://github.com/aslammhdms/SpendApp';
+
+const shot = (name: string) => `img/spendsheet/${name}.webp`;
+
+export const spendsheetScreens: ScreensPanel = {
+  kind: 'screens',
+  id: 'spendsheet',
+  title: 'Screens',
+  note: 'Real screens, sample data.',
+  link: { label: 'Code on GitHub', href: SPENDSHEET_REPO },
+  width: 540,
+  height: 1170,
+  screens: [
+    {
+      id: 'home',
+      light: shot('light-home'),
+      dark: shot('dark-home'),
+      alt: 'SpendSheet home screen: net savings, income and expense for the month, a seven-day spending trend and budget status',
+      caption: 'Home',
+    },
+    {
+      id: 'analytics',
+      light: shot('light-analytics'),
+      dark: shot('dark-analytics'),
+      alt: 'SpendSheet analytics screen: net for the month and spending by category as a ring chart and a list',
+      caption: 'Analytics',
+    },
+    {
+      id: 'add',
+      light: shot('light-add'),
+      alt: 'Add transaction screen: amount, category, account, date and note above a number pad',
+      caption: 'Add a transaction',
+    },
+    {
+      id: 'transactions',
+      light: shot('light-transactions'),
+      alt: 'Transactions screen: income and expenses grouped by day',
+      caption: 'Transactions',
+    },
+    {
+      id: 'budgets',
+      light: shot('light-budgets'),
+      alt: 'Budgets screen: three monthly budgets with the amount spent and left on each',
+      caption: 'Budgets',
+    },
+    {
+      id: 'loans',
+      light: shot('light-loans'),
+      alt: 'Loans and debts screen: net balance, and what each person owes or is owed',
+      caption: 'Loans',
+    },
+  ],
 };
 
 traces.helpdesk = helpdeskMap.trace!;

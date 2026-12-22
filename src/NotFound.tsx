@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { profile, sections } from './content';
-import { Wordmark } from './components/TopBar';
+import StaticBar from './components/StaticBar';
 
 const BASE = import.meta.env.BASE_URL;
 /** What the prerendered page says until the script below fills in the real address. */
@@ -16,22 +16,7 @@ export const NOT_FOUND_FALLBACK = 'this address';
 export default function NotFound() {
   return (
     <StrictMode>
-      <header className="topbar nf-bar" data-scrolled="">
-        <div className="shell topbar-inner">
-          <Wordmark href={BASE} />
-          <nav aria-label="Sections">
-            <ul className="nf-nav">
-              {sections.map((s) => (
-                <li key={s.id}>
-                  <a className="topbar-link" href={`${BASE}#${s.id}`}>
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      </header>
+      <StaticBar />
       <main id="main" className="shell nf">
         <h1 className="nf-line">
           <span className="nf-prompt" aria-hidden="true">
@@ -40,7 +25,7 @@ export default function NotFound() {
           command not found: <span id="nf-path">{NOT_FOUND_FALLBACK}</span>
         </h1>
         <p className="nf-note">
-          There is no page at that address. {profile.name}&rsquo;s site is one page; these are its four sections.
+          There is no page at that address. {profile.name}&rsquo;s site has four sections; pick one to carry on.
         </p>
         <ul className="nf-links" role="list">
           {sections.map((s, i) => (

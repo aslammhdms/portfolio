@@ -1,10 +1,11 @@
-import { workAnchorId, type FeaturedProject, type ProjectFacts } from '../../content';
+import { projectPageHref, workAnchorId, type FeaturedProject } from '../../content';
 import useVisualHeight from '../../hooks/useVisualHeight';
 import { hasTrace } from '../../lib/trace';
+import { ArrowRightIcon } from '../icons';
 import CopyLink from './CopyLink';
 import { DisclosurePanel, DisclosureToggle } from './Disclosure';
 import Visual from './diagrams/Visual';
-import { Figures, ProjectMeta, StackLine } from './parts';
+import { CaseStudyList, Facts, ProjectMeta, StackLine } from './parts';
 import TraceSteps from './TraceSteps';
 
 interface ProjectRowProps {
@@ -12,23 +13,6 @@ interface ProjectRowProps {
   index: number;
   caseOpen: boolean;
   onToggleCase: () => void;
-}
-
-/** Figures between hairlines, or the honest status or scope line in their place. */
-function Facts({ facts }: { facts: ProjectFacts }) {
-  if (facts.kind === 'figures') return <Figures figures={facts.figures} />;
-  return (
-    <p className="row-line" data-kind={facts.kind}>
-      <span className="row-line-label">
-        {facts.kind === 'status' ? 'Status' : 'Scope'}
-        <span className="sr-only">:</span>
-      </span>{' '}
-      <span className="row-line-text">
-        {facts.kind === 'status' && <span className="dot" aria-hidden="true" />}
-        {facts.text}
-      </span>
-    </p>
-  );
 }
 
 /**
@@ -90,23 +74,16 @@ export default function ProjectRow({ project, index, caseOpen, onToggleCase }: P
           <DisclosureToggle className="case-toggle" open={caseOpen} controls={caseId} onToggle={onToggleCase}>
             Read the case study
           </DisclosureToggle>
+          {/* The project's own page: the same facts, its own address and link preview. */}
+          <a className="text-link" href={projectPageHref(project.id)}>
+            {project.status === 'open-source' ? 'How it works' : 'Project page'}
+            <ArrowRightIcon />
+            <span className="sr-only">: {project.name}</span>
+          </a>
           <CopyLink id={project.id} name={project.name} />
         </div>
         <DisclosurePanel id={caseId} open={caseOpen} className="case-panel">
-          <dl className="case-study">
-            <div>
-              <dt>Problem</dt>
-              <dd>{project.caseStudy.problem}</dd>
-            </div>
-            <div>
-              <dt>Approach</dt>
-              <dd>{project.caseStudy.approach}</dd>
-            </div>
-            <div>
-              <dt>Outcome</dt>
-              <dd>{project.caseStudy.outcome}</dd>
-            </div>
-          </dl>
+          <CaseStudyList study={project.caseStudy} />
         </DisclosurePanel>
       </div>
     </article>

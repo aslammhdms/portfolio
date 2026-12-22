@@ -107,7 +107,8 @@
         try {
           var reduce = inPageReduce || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var saveData = navigator.connection && navigator.connection.saveData;
-          if (!sessionStorage.getItem('am:intro')) {
+          // Pages without the hero (work/…, 404) leave the lock-in for the home page.
+          if (!d.hasAttribute('data-static') && !sessionStorage.getItem('am:intro')) {
             sessionStorage.setItem('am:intro', '1');
             if (!reduce && !saveData) d.classList.add('intro');
           }
